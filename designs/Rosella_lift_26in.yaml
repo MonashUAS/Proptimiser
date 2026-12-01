@@ -1,0 +1,90 @@
+# Rosella quadplane lift rotor, 26 in (D 0.6604 m), 2 blades. It is a MODEL, not a measurement and not a maker blade.
+# Blade source: designs/MAD_FLUXER_22x6_6.yaml (Fit C, FLUXER-type blade) scaled by 1.181818 (= 0.3302 / 0.2794).
+# Every length (r_foils, hub_chord, chord c) is the source length times 1.181818. Twist, CST sections and the
+# solver settings are the source values. This is the "Proptimiser symbolic radius" blade of commit 711ef86
+# Source of D 0.6604 m (26 in), 2 blades, 4 rotors, 17.2 kg aircraft: the sizing plan of the Rosella quadplane.
+# The AeroPlan sizing table is aircraft/rosella/datasets/propulsion.rosella_lift_bemt.json (scale 1.18 rows).
+# Design point: thrust_target 42.0 N per rotor (17.2 kg x 9.81 / 4 = 42.2 N). omega 334.66 rad/s (3195.8 rpm) is the BEMT
+# result for 42.0 N at V_x = 0. It is not an input from AeroPlan.
+# PLACEHOLDERS (not Rosella values): the sections are clarky (assumption of the source design). The motor keys
+# (I_0, R_tot, kV, kappa, Q0, V_bus, P_max) are class defaults of the source and do not describe the Rosella motor.
+# The structural keys (mat_*, skin_*, fill_factor) are the source defaults and do not describe a Rosella blade.
+# Edgewise: set V_yz and V_x per condition in inputs. The sweep uses n_r 25 and n_psi 12 of the source.
+# Proptimiser design: Rosella_lift_26in
+# Units: SI. Lengths m, speeds m/s, omega rad/s, thrust N, power W, I_0 A, R_tot ohm, kV rpm/V, kappa nd, Q0 Nm, V_bus V,
+# density kg/m^3, E, G and allowable stresses Pa. Angles in degrees: every key that ends in _deg. The skin_* keys
+# carry their unit in the name. The mat_* keys and fill_factor are the core region (the whole outline when skin_thickness_m is 0).
+# Dimensionless (nd): weights, tolerances, ratios, CST weights, fill_factor.
+# Every key is required. An unknown key is an error. Write floats with a dot (1.0e-8, not 1e-8).
+format_version: 2
+inputs:
+  opt_solver: L-BFGS-B
+  opt_max_iter: 2000
+  opt_tol: 1.0e-06
+  opt_verbose: 1
+  opt_print_every: 5
+  V_i_0_max_iter: 50
+  V_i_0_eps: 1.0e-08
+  V_i_0_verbose: 0
+  bemt_type: [true, true, false]
+  n_r: 25
+  n_psi: 12
+  jax_tracing: false
+  thrust_target: [42.0]
+  V_x: [0.0]
+  V_yz: [0.0]
+  omega: [334.66134447378215]
+  tilt_deg: [0.0]
+  solve_omega: [false]
+  solve_tilt: [false]
+  objective_weight: [1.0]
+  I_0: 2.0
+  R_tot: 0.037
+  kV: 150.0
+  kappa: 1.0
+  Q0: 0.0
+  V_bus: 0.0
+  P_max: 3300.0
+  w_thrust: 10000.0
+  thrust_tol: 0.01
+  w_thickness: 10.0
+  w_confidence: 1.0
+  w_smooth: 0.01
+  min_confidence: 0.9
+  min_safety_factor: 0.0
+  inflow_model: 1
+  coeff_method: 3
+  tip_loss_model: 1
+  root_loss_model: 1
+  loss_in_solve: 0
+  rot_corr_model: 1
+  high_induction_model: 0
+blade:
+  N: 2
+  r_foils: [0.0, 0.02954545454545455, 0.0590909090909091, 0.17727272727272728, 0.3302]
+  airfoils: [clarky, clarky, clarky]
+  hub_chord: 0.009638058663848521
+  hub_twist_deg: 47.99747887167173
+  hub_thickness_ratio: 0.1
+  hub_cst: [-0.3172404036956897, -0.053942717406887386, 0.11792649197348969, -0.9344180731532927, 1.3653143580519196, -1.9396455321015964, 1.429862567623529, -1.6052649027831305, 0.3172404036956898, 0.05394271740689671, -0.11792649197350275, 0.934418073153309, -1.365314358051937, 1.9396455321016133, -1.4298625676235401, 1.6052649027831354, -8.247662385011394e-15, 0.022656937413475516]
+  freeze: {}
+  optimise_cst: true
+  c_bounds: [0.001, 0.2]
+  beta_bounds_deg: [0.0, 50.0]
+  cst_bound: 0.25
+  min_tc: 0.06
+  offset_r: []
+  offset_y: []
+  offset_z: []
+  mat_density: 1700.0
+  mat_E: 19700000000.0
+  mat_G: 7300000000.0
+  mat_sigma_allow: 60000000.0
+  mat_tau_allow: 0.0
+  fill_factor: 1.0
+  skin_thickness_m: 0.0
+  skin_density_kg_m3: 1700.0
+  skin_E_Pa: 19700000000.0
+  skin_G_Pa: 7300000000.0
+  skin_sigma_allow_Pa: 60000000.0
+  skin_tau_allow_Pa: 0.0

@@ -29,6 +29,24 @@ Do not use them for new work. Their tables below are kept only as a record, with
 3. The BEMT is the Proptimiser solver with the Currawong V1 model choices (Pitt-Peters inflow, NeuralFoil,
    Prandtl tip and root loss, rotation correction), 25 radial stations.
 
+## Jung shape fit (`MAD_FLUXER_22x6_6_jung`)
+
+The power family gives a chord that grows to 0.92R and a helix twist of 48 deg at the hub. A bench table cannot set the
+inboard chord, so that shape is one of many that fit. The Jung shape fit keeps the residuals, weights and gate of Fit C and
+changes only the blade family.
+
+1. `fit_prop.shape_family` reads `data/shapes/jung2021_tmotor.csv` (Jung et al. 2021, T-motor 18, 29 and 40 in blades,
+   digitised by eye, a hand copy). The reference curve is the mean of the three blades on r/R 0.22 to 0.95.
+2. Three parameters: chord scale `k_chord` (no prior), twist scale `k_twist` about 0.75R (1 +/- 0.2) and twist offset
+   `dtheta_deg` (0 +/- 2). Inboard of r/R 0.22 the chord and twist hold the first value. Outboard of 0.95 they follow the
+   last segment to the tip.
+3. Result (2026-10-21): `k_chord` 1.158, `k_twist` 0.962, `dtheta_deg` -1.81. Thrust against rpm RMS 1.5 %, max 2.2 %.
+   Shaft power against rpm RMS 1.1 %, max 1.9 %. Hover power at 22.4 N 2.0 % low. Gate: PASS.
+
+```bash
+.venv/Scripts/python -m proptimiser.fit_prop --shape data/shapes/jung2021_tmotor.csv --name MAD_FLUXER_22x6_6_jung --save
+```
+
 ## Assumptions
 
 - The sections are Clark-Y. This is an assumption. No source confirms it for the FLUXER.
@@ -121,14 +139,53 @@ Fit C, 5543 rpm: CT 0.0649, 0.0605, 0.0556, 0.0502, 0.0442, 0.0373, 0.0293 and C
 - The model is FITTED. It is not measured. No uncertainty is available: the export gives `unavailable`.
 - Only J = 0 data exist. All J > 0 values are BEMT extrapolation. No data check them.
 - The maker values are theoretical. Check the model with a thrust stand measurement before you rely on it.
-- The fit does not use blade mass (49 g with hardware) or any structure data.
+- The fit does not use the propeller mass (49 g with hardware, see Mass and inertia) or any structure data.
 - The model has no motor, no ESC and no airframe interference.
 
 ## Files
 
 - `MAD_FLUXER_22x6_6` (design YAML and state JSON): Fit C, the default.
+- `MAD_FLUXER_22x6_6_jung`: the Jung shape fit, the Rosella lift blade.
 - `MAD_FLUXER_22x6_6_fitB`: Fit B, kept for reference. Fitted to the wrong target.
 - `MAD_FLUXER_22x6_6_gatefit`: Fit A, fitted to the wrong target. Not changed.
+
+## Mass and inertia
+
+The weighed value is the mass of one rotor, not of one blade. The Redback V2 Weight Breakdown row 32 gives "Propellors (inc
+hardware)", weighed, 49 g for one arm. The Mk4 propulsion sheet gives 0.196 kg for the four arms and 44, 48, 49 and 45 g for the
+four sets. One arm has one two-blade propeller. A seller listing gives the kit as two propellers, two cover plates, two adapter
+rings and four M3 x 12 screws, so the hardware of one rotor is one plate, one ring and two screws. Nobody weighed the hardware
+alone. The listing gives 56 g for one propeller. The weighed value is the one used here.
+
+The layup of the blade is not known. The values below are a family of assumptions, not a measurement. Skin density 1550 kg/m^3
+(an assumption for carbon and epoxy). The skin thickness comes from the mass constraint: the two blades hold the rotor mass less
+the hardware. The hardware is a cylinder of radius 15 mm and height 12 mm on the axis. The family has hardware 0, 4, 8 and 12 g and
+foam density 0, 40, 80, 120 and 200 kg/m^3. The best estimate has hardware 4 g and foam 80 kg/m^3. It is the middle of the family,
+not a fitted value. Frame: `e_r` along the first blade, `e_t` the direction of motion, `e_z` the thrust direction. Inertia about
+the rotation axis origin, for two blades and the hardware.
+
+| Blade | Rotor mass | Skin | Blade mass | Blade CG (r, t, z) | I_xx | I_yy | I_zz (range) |
+|---|---|---|---|---|---|---|---|
+| FLUXER 22x6.6, D 0.5588 m | 49 g | 0.438 mm | 22.5 g | 124.0, -9.8, -0.8 mm | 1.56e-5 | 9.32e-4 | 9.46e-4 (7.31e-4 to 1.057e-3) kg m^2 |
+| Same, set of 44 g | 44 g | 0.374 mm | 20.0 g | 123.9, -9.8, -0.8 mm | 1.39e-5 | 8.27e-4 | 8.39e-4 (foam 0 to 200: 7.95e-4 to 8.67e-4) kg m^2 |
+| Rosella lift blade, scale 1.1818, D 0.6604 m | 68.28 g (sizing fit, not weighed) | 0.426 mm | 32.1 g | 146.4, -11.6, -1.0 mm | 3.08e-5 | 1.853e-3 | 1.881e-3 (1.537e-3 to 2.064e-3) kg m^2 |
+
+- A rod of the rotor mass and length D gives m D^2 / 12: 1.275e-3 kg m^2 at 22 in and 2.481e-3 kg m^2 at 660 mm. The rod is 35 % and
+  32 % above the best estimates. A blade has less mass at the tip than a rod.
+- I_zz / (m D^2) is 0.0618 at 22 in and 0.0632 at 660 mm. The rod has 0.0833. (I_xx + I_yy) / 2 / (m D^2) is 0.0316 at 660 mm. The rod
+  average has 0.0417.
+- One effective solid density instead of a skin and a core gives I_zz 8.35e-4 kg m^2 at 22 in, 12 % below the best estimate. A
+  skin has more of its mass outboard than a solid section, because its mass follows the chord and the solid mass follows the chord
+  squared.
+- The same skin and foam at 660 mm give a rotor of 69.6 g (the sizing fit is 68.28 g) with I_zz 1.920e-3 kg m^2. A homogeneous blade
+  would scale with the cube of the scale to 80.9 g.
+- `mat_density` of this design is 376.2 kg/m^3, an effective value (22.5 g for each blade), so its mass is correct. Its I_zz for the
+  two blades is 8.35e-4 kg m^2. Use the table for the inertia. Set the skin keys when the layup is known.
+- At `mat_density` 1700 the design had 101.7 g for each blade and 203.3 g for the rotor, 4.2 times the weighed value, with I_zz 3.77e-3 kg m^2.
+
+The mass model against other solids of this blade (solid 1700 kg/m^3): the same definition integrated in 3D by tetrahedra agrees
+within 3.4e-5 for mass, 0.012 mm for the CG and 2.9e-5 for I_zz. The CAD export geometry has 0.48 % more mass and 0.71 % more I_zz, from its
+trailing edge rule. The OML solid (OpenCascade GProp) has 0.25 % more mass and 0.71 % more I_zz. The hub zone inboard of `r_hub` holds 10.9 g of the 101.7 g and 0.2 % of I_zz.
 
 ## How to repeat the fit
 
