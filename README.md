@@ -21,7 +21,18 @@ Proptimiser is a propeller design tool. It uses blade element momentum theory (B
 
 ## Installation
 
-Use Python 3.12 and a virtual environment in `.venv`.
+On Linux or in WSL, use Python 3.12 or newer and run one command from this checkout:
+
+```sh
+python3 tools/setup_env.py          # core library
+python3 tools/setup_env.py --full   # GUI, JAX, CAD and developer tools
+```
+
+Setup creates or reuses this checkout's `.venv`. The GUI needs a desktop or WSLg; GPU JAX needs its own
+platform-specific installation. `PROPTIMISER_HOME` controls the external designs and state files. AeroPlan's suite
+installer can set up all three projects with separate environments.
+
+The existing manual setup also works, including on native Windows:
 
 ```bash
 python -m venv .venv
